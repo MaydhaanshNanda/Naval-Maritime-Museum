@@ -8,7 +8,7 @@ Modern, full-stack web platform for the **Indian Naval Maritime Museum (Fort Koc
 
 | Document | Purpose |
 |----------|---------|
-| [Muesuem-Site-Audit.md](Muesuem-Site-Audit.md) | Live-site technical & UX audit of the legacy PHP website |
+| [Museum-Site-Audit.md](Museum-Site-Audit.md) | Live-site technical & UX audit of the legacy PHP website |
 | [SPEC.md](SPEC.md) | Master functional & technical specification, audit defect resolution, and feature scope |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System boundaries, RBAC auth model, ICICI EasyPay state machine, caching, and media pipeline |
 | [DATABASE.md](DATABASE.md) | PostgreSQL & Prisma schema, enums, indexes, lifecycle rules, and reporting queries |
@@ -53,7 +53,7 @@ Modern, full-stack web platform for the **Indian Naval Maritime Museum (Fort Koc
 │   │   └── validators.ts      # Shared Zod schemas
 │   └── middleware.ts          # Route guard for /admin/*
 ├── .env.example               # Required environment variables template
-├── Muesuem-Site-Audit.md
+├── Museum-Site-Audit.md
 ├── SPEC.md
 ├── ARCHITECTURE.md
 ├── DATABASE.md

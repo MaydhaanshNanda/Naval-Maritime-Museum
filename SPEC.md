@@ -166,7 +166,7 @@ erDiagram
     }
 ```
 
-- **`site_settings`**: `key` (PK), `value` (`jsonb`), `updated_at` — stores weekday/weekend timings, recurring `closed_days` (e.g., Mondays if applicable), specific holiday `closed_dates`, separate `weekday_slots` and `weekend_slots` (each with `code`, `start_time`, `end_time`, `cutoff_minutes`, `max_capacity`), `max_advance_booking_days` (default `60`), `max_tickets_per_order` (default `20`), `walkin_bypasses_online_cap` (default `true`), visitor guidelines, curated testimonials / Google Reviews URL, contact info, and official social URLs.
+- **`site_settings`**: `key` (PK), `value` (`jsonb`), `updated_at` — stores weekday/weekend timings, recurring `closed_weekdays` (`0 = Sunday … 6 = Saturday`, JS `getDay()` convention), specific holiday `closed_dates`, separate `weekday_slots` and `weekend_slots` (each with `code`, `start_time`, `end_time`, `cutoff_minutes`, `max_capacity`), `max_advance_booking_days` (default `60`), `max_tickets_per_order` (default `20`), `walkin_bypasses_online_cap` (default `true`), visitor guidelines, curated testimonials / Google Reviews URL, contact info, and official social URLs.
 - **`ticket_tiers`**: `id`, `code` (`ADULT | CHILD | FOREIGN`), `label`, `price_inr`, `description`, `is_active`, `sort_order`.
 - **`bookings`**:
   - `id` (UUID PK), `booking_code` (unique human-readable ref, e.g. `INMM-20261211-X7K9Q2` using unambiguous Crockford/base32-style characters `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` with collision retry)
@@ -233,7 +233,7 @@ sequenceDiagram
 
 ### 5.2 Critical Payment, Capacity & Gate Security Rules
 1. **Never Trust Client Totals & Price-Change Guard:** `POST /api/bookings` **always** queries `ticket_tiers` in PostgreSQL to calculate `total_amount_inr`, enforces `SUM(quantity) >= 1` and `SUM(quantity) <= max_tickets_per_order` (default `20`; larger groups are directed to the School/Group Inquiry form on `/contact`), and compares against client-submitted `expectedTotalInr` (returning `409 PRICE_CHANGED` if `ADMIN` updated tariffs mid-checkout).
-2. **Closed Days, Advance Horizon, Past-Slot Cutoff & Race-Safe Capacity:** `POST /api/bookings` rejects `visit_date` values in the past (IST), beyond `max_advance_booking_days` (default `60`), matching `closed_days` / `closed_dates`, or matching a `time_slot` on `visit_date === today (IST)` whose `cutoff_minutes` window has passed. Inside a PostgreSQL transaction, acquire `pg_advisory_xact_lock(hashtext(visit_date || ':' || time_slot))` before summing active `PAID` + non-expired `PENDING` online tickets against that slot's `max_capacity`.
+2. **Closed Days, Advance Horizon, Past-Slot Cutoff & Race-Safe Capacity:** `POST /api/bookings` rejects `visit_date` values in the past (IST), beyond `max_advance_booking_days` (default `60`), matching `closed_weekdays` (`0 = Sunday … 6 = Saturday`) / `closed_dates`, or matching a `time_slot` on `visit_date === today (IST)` whose `cutoff_minutes` window has passed. Inside a PostgreSQL transaction, acquire `pg_advisory_xact_lock(hashtext(visit_date || ':' || time_slot))` before summing active `PAID` + non-expired `PENDING` online tickets against that slot's `max_capacity`.
 3. **Stale `PENDING` Reconciliation & Late-Payment Protection:**
    - Online `PENDING` bookings expire after **20 minutes** (`expires_at`).
    - Before `/api/cron/expire-bookings` marks an expired `PENDING` booking as `EXPIRED`, it **queries ICICI EasyPay's transaction status API** to catch visitors whose browser dropped after paying. If ICICI confirms success, the cron finalizes the booking as `PAID` and emails the pass; otherwise it marks it `EXPIRED`.
@@ -244,7 +244,7 @@ sequenceDiagram
    - `receipt.pdf` refuses generation (`403`/`400`) unless `payment_status === 'PAID'` and sets `Cache-Control: no-store`.
    - Confirmation emails attach an **itemized PDF receipt** (for school/corporate/defence reimbursement) alongside the QR pass.
    - If the visitor reaches `/booking/confirmation/[token]` while status is still `PENDING`, the UI polls `/api/bookings/[token]/status` (which triggers an on-demand ICICI status verification check).
-   - `/booking/recover` (`POST /api/bookings/recover`, rate-limited + Turnstile-protected) lets visitors recover a lost pass or resend their confirmation email using `booking_code` + matching `visitor_email` or `visitor_phone`.
+   - `/booking/recover` (`POST /api/bookings/recover`, rate-limited + Turnstile-protected) lets visitors resend their confirmation email + PDF receipt using `booking_code` + matching `visitor_email` or `visitor_phone` (phone matches still deliver to the registered `visitor_email`). Always returns a generic `200 OK` without exposing `access_token` to prevent enumeration.
 6. **Strict Single-Use Gate Validation (Anti-Screenshot Check):**
    - `GET /api/admin/gate/lookup?query=<qr_token|booking_code>` and `POST /api/admin/gate/checkin` (accessible to `['ADMIN', 'GATE_STAFF']`) resolve bookings directly by `qr_token` or `booking_code` without requiring the internal UUID.
    - Gate UI (`/admin/gate`) supports **camera QR scanning** AND manual `booking_code` lookup, and distinguishes network outages ("Retry Scan") from invalid tickets.
@@ -283,7 +283,7 @@ Queried directly via `GET /api/admin/metrics?date=YYYY-MM-DD` (interpreted as `0
    - Replace all unoptimized PNGs (including the 64 eager-loaded PNGs on `/collections.php`) with **WebP/AVIF** served via `next/image` and `loading="lazy"`.
    - Enforce `alt_text` at the database/CMS level so no image renders without accessibility text.
    - Rename raw AI-generated filenames (e.g., `Gemini_Generated_Image...png`) to clean semantic slugs.
-   - **Direct S3/R2 Pre-Signed `PUT` Uploads:** Admin uploads for artifact images, gallery photos, event posters, downloads, and large MP3 audio guides (5–15 MB) request a short-lived pre-signed `PUT` URL from `POST /api/admin/uploads/presign` and upload directly to S3/R2—avoiding serverless API body limits (e.g., 4.5 MB on Vercel).
+   - **Direct S3/R2 Pre-Signed `PUT` Uploads:** Admin uploads for artifact images, gallery photos, event posters, downloads, and large MP3 audio guides (5–15 MB) request a short-lived pre-signed `PUT` URL from `POST /api/admin/uploads/presign` (restricted strictly to `STORAGE_PUBLIC_BUCKET`, an explicit `Content-Type` allowlist `image/webp | image/avif | image/jpeg | image/png | audio/mpeg | application/pdf`—blocking `image/svg+xml`—and max size bounds).
 2. **Audio Guides:**
    - Store artifact MP3 files in object storage (`/audio/<slug>.mp3`) with `Accept-Ranges: bytes` support so visitors can scrub and use `0.75x`, `1x`, `1.5x`, and `2x` playback speeds cleanly.
 3. **Career Resumes, Inquiries & Anti-Spam Hardening:**
@@ -293,7 +293,7 @@ Queried directly via `GET /api/admin/metrics?date=YYYY-MM-DD` (interpreted as `0
    - **CSV Formula Injection Protection:** `GET /api/admin/bookings/export` escapes any cell starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with a leading `'` so exported spreadsheets are safe in Excel.
 4. **XSS & HTTP Security Headers:**
    - Sanitize `artifacts.history_markdown` (e.g., `rehype-sanitize`) before rendering HTML.
-   - Enforce `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and a strict `Content-Security-Policy` (allowing `youtube-nocookie.com`, `google.com/maps`, `challenges.cloudflare.com`, CDN, and analytics).
+   - Enforce `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and a strict `Content-Security-Policy` with `form-action 'self' <ICICI_GATEWAY_URL origin>` (so ICICI checkout form POSTs are never blocked), `frame-src` (`youtube-nocookie.com`, `google.com`, `challenges.cloudflare.com`), CDN, and analytics.
 
 ---
 

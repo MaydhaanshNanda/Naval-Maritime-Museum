@@ -33,7 +33,7 @@ All endpoints return JSON (`Content-Type: application/json`) unless noted (redir
 | `POST` | `/api/public/artifacts/[slug]/track` | Distributed rate-limit + Same-origin | Body: `{ event: "view" | "audio_play" }`. Bot-filtered; atomically increments `view_count` or `audio_play_count` |
 | `POST` | `/api/bookings` | Turnstile + Distributed rate-limit | Validates closed days, advance horizon, slot cutoff & advisory-locked capacity; verifies `expectedTotalInr` (`409` on change); creates `PENDING` booking (`expires_at = +20m`); returns `{ accessToken, bookingCode, checkout: { method, actionUrl, fields? } }` |
 | `GET` | `/api/bookings/[token]/status` | `access_token` (`no-store`) | Returns booking status (`PENDING`/`PAID`/`FAILED`/`EXPIRED`); triggers on-demand ICICI verify if `PENDING` |
-| `POST` | `/api/bookings/recover` | Turnstile + Distributed rate-limit | Body: `{ bookingCode, contact }` (email or phone). If matched & `PAID`, resends confirmation email + PDF receipt |
+| `POST` | `/api/bookings/recover` | Turnstile + Distributed rate-limit | Body: `{ bookingCode, contact }` (email or phone). If matched & `PAID`, resends confirmation email + PDF receipt to `visitor_email`; always returns generic `200 OK` without exposing `access_token` |
 | `GET` | `/api/bookings/[token]/receipt.pdf` | `access_token` + `PAID` (`no-store`) | Streams itemized PDF receipt (`application/pdf`, `attachment`) for `PAID` bookings only |
 | `GET/POST` | `/api/payments/icici/callback` | Gateway Signature + S2S | Decrypts ICICI EasyPay response, verifies signature, amount & `booking_code`, idempotently marks `PENDING`/`EXPIRED` → `PAID`, sends email + responds `303` to `/booking/confirmation/[access_token]` |
 | `POST` | `/api/inquiries` | Turnstile + Distributed rate-limit | Creates `GENERAL` or `SCHOOL_GROUP` inquiry (validates future non-closed `preferred_date` for groups) and sends acknowledgment/staff email |
@@ -70,7 +70,7 @@ Every route below requires a valid `inmm_session` cookie. Role requirements are 
 - **`POST /api/admin/bookings/[id]/refund`** & **`POST /api/admin/bookings/[id]/void`** (`ADMIN`): Marks `PAID` booking as `REFUNDED` (online) or `VOIDED` (walk-in) with mandatory `refund_or_void_reason`, preserving `paid_at` and writing `audit_logs`.
 
 ### 3.3 CMS & Configuration (`ADMIN` only)
-- **`POST /api/admin/uploads/presign`** — Issues short-lived S3/R2 pre-signed `PUT` URLs for media images, MP3 audio guides, and PDFs.
+- **`POST /api/admin/uploads/presign`** — Issues short-lived S3/R2 pre-signed `PUT` URLs locked to `STORAGE_PUBLIC_BUCKET`, enforcing `Content-Type` allowlist (`image/webp`, `image/avif`, `image/jpeg`, `image/png`, `audio/mpeg`, `application/pdf`; blocks `image/svg+xml`) and max file size.
 - `PUT /api/admin/pricing` — Update `ticket_tiers` prices/labels/active flags + purge `pricing` cache tag.
 - `PUT /api/admin/settings` — Update `site_settings` (timings, closed days, weekday/weekend slots, contact/socials) + purge `settings` cache tag.
 - `GET/POST/PUT/DELETE /api/admin/artifacts` — Manage artifacts, optimized images & MP3s + purge `artifacts` cache tag.
@@ -86,4 +86,4 @@ Every route below requires a valid `inmm_session` cookie. Role requirements are 
 
 Protected by timing-safe `Authorization: Bearer <CRON_SECRET>` check; supports both `GET` (Vercel Cron) and `POST`:
 - `/api/cron/expire-bookings` — Queries ICICI status verify before marking stale `ONLINE` `PENDING` bookings (`expires_at < now()`) as `EXPIRED` (or finalizing `PAID` if payment succeeded).
-- `/api/cron/daily-digest` — Triggered at `20:30 IST`; emails `IN_CHARGE_REPORT_EMAIL` today's combined metrics, refunds/voids, and tomorrow's pre-booked headcount.
+- `/api/cron/daily-digest` — Triggered at `20:30 IST`; idempotent via `last_digest_sent_ist_date` in `site_settings` (sends at most once per IST day) to email `IN_CHARGE_REPORT_EMAIL` today's combined metrics, refunds/voids, and tomorrow's pre-booked headcount.

@@ -70,7 +70,7 @@ NEXT_PUBLIC_ANALYTICS_ID=""
   - Unhandled `5xx` errors on `/api/bookings` or `/api/admin/gate/*`
 - **Cron Schedules:** (Endpoints support `GET` and `POST` with timing-safe `Bearer $CRON_SECRET`)
   - `*/10 * * * *` → `/api/cron/expire-bookings` (verifies ICICI status before marking `EXPIRED`)
-  - `0 15 * * *` (UTC, i.e., **8:30 PM IST**) → `/api/cron/daily-digest`
+  - `0 15 * * *` (UTC, i.e., **8:30 PM IST**) → `/api/cron/daily-digest` (idempotent per IST day via `last_digest_sent_ist_date`)
 
 ---
 

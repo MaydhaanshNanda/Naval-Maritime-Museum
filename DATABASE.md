@@ -61,6 +61,18 @@ enum InquiryType {
   GENERAL
   SCHOOL_GROUP
 }
+
+enum CareerStatus {
+  NEW
+  REVIEWED
+  SHORTLISTED
+  REJECTED
+}
+
+enum InquiryStatus {
+  OPEN
+  RESOLVED
+}
 ```
 
 ---
@@ -85,7 +97,7 @@ enum InquiryType {
 | `value` | `JSONB` | NOT NULL | Structured config (see example below) |
 | `updated_at` | `TIMESTAMPTZ` | DEFAULT `now()` | |
 
-Example `booking_rules` value:
+Example `booking_rules` value (`closed_weekdays` uses JS `getDay()` convention: `0 = Sunday … 6 = Saturday`, so `1` = Monday):
 ```json
 {
   "closed_weekdays": [1],
@@ -133,7 +145,7 @@ Example `booking_rules` value:
 | `time_slot` | `VARCHAR(32)` | NOT NULL | e.g., `09:30-12:30` or `WALK_IN` |
 | `total_amount_inr` | `INT` | NOT NULL | Computed server-side from `booking_items` |
 | `payment_status` | `PaymentStatus` | NOT NULL | `PENDING`, `PAID`, `FAILED`, `EXPIRED`, `REFUNDED`, `VOIDED` |
-| `icici_txn_ref` | `VARCHAR(100)` | NULLABLE | Gateway transaction ID |
+| `icici_txn_ref` | `VARCHAR(100)` | NULLABLE | Gateway transaction ID (partial unique index `WHERE icici_txn_ref IS NOT NULL`) |
 | `refund_or_void_reason` | `TEXT` | NULLABLE | Mandatory explanation on `REFUNDED` or `VOIDED` |
 | `refunded_or_voided_at` | `TIMESTAMPTZ` | NULLABLE | Preserves `paid_at` for accounting audits |
 | `refunded_or_voided_by` | `UUID` | FK → `users.id`, NULLABLE | Admin who processed refund/void |
@@ -142,6 +154,7 @@ Example `booking_rules` value:
 | `checked_in_at` | `TIMESTAMPTZ` | NULLABLE | Stamped on gate scan (or immediately for `WALK_IN`) |
 | `checked_in_by` | `UUID` | FK → `users.id`, NULLABLE | Staff member who scanned/logged entry |
 | `created_at` | `TIMESTAMPTZ` | DEFAULT `now()` | |
+| `updated_at` | `TIMESTAMPTZ` | `@updatedAt` | |
 
 **`booking_items`:** `id` (UUID PK), `booking_id` (FK → `bookings.id` ON DELETE CASCADE), `tier_id` (FK → `ticket_tiers.id`), `quantity` (INT `> 0`), `unit_price_inr` (INT, snapshotted at booking time), `line_total_inr` (INT).
 
@@ -149,18 +162,19 @@ Example `booking_rules` value:
 - `(visit_date, time_slot, payment_status)` — fast slot capacity checks and daily manifests
 - `(payment_status, expires_at)` — fast stale `PENDING` cleanup cron
 - `(paid_at)` — fast daily revenue rollups
+- `UNIQUE (icici_txn_ref) WHERE icici_txn_ref IS NOT NULL` — prevents crediting one ICICI transaction to two bookings
 
 ---
 
 ## 3. Content, Operations & Audit Tables
 
-- **`artifacts`:** `id` (UUID PK), `legacy_id` (INT UNIQUE NULLABLE for `.php?id=` 301 redirects), `slug` (UNIQUE), `title`, `category` (`ArtifactCategory`), `summary`, `history_markdown` (TEXT), `image_url`, `audio_url` (NULLABLE), `view_count` (INT default `0`), `audio_play_count` (INT default `0`), `sort_order` (INT), `is_published` (BOOLEAN), `created_at`.
+- **`artifacts`:** `id` (UUID PK), `legacy_id` (INT UNIQUE NULLABLE for `.php?id=` 301 redirects), `slug` (UNIQUE), `title`, `category` (`ArtifactCategory`), `summary`, `history_markdown` (TEXT), `image_url`, `audio_url` (NULLABLE), `view_count` (INT default `0`), `audio_play_count` (INT default `0`), `sort_order` (INT), `is_published` (BOOLEAN), `created_at`, `updated_at` (`@updatedAt`).
 - **`videos`:** `id` (UUID PK), `title`, `youtube_video_id` (CHAR(11), validated), `caption`, `is_featured_home` (BOOLEAN), `sort_order` (INT), `is_published` (BOOLEAN), `created_at`.
-- **`events`:** `id` (UUID PK), `title`, `type` (`EventType`), `event_date` (DATE NULLABLE), `status` (`PublishStatus` default `DRAFT`), `expires_at` (TIMESTAMPTZ NULLABLE), `description`, `poster_url` (NULLABLE), `created_at`.
+- **`events`:** `id` (UUID PK), `title`, `type` (`EventType`), `event_date` (DATE NULLABLE), `status` (`PublishStatus` default `DRAFT`), `expires_at` (TIMESTAMPTZ NULLABLE), `description`, `poster_url` (NULLABLE), `created_at`, `updated_at` (`@updatedAt`).
 - **`gallery_items`:** `id` (UUID PK), `title`, `alt_text` (NOT NULL), `image_url`, `category`, `sort_order`, `is_published`.
 - **`downloads`:** `id` (UUID PK), `title`, `description`, `file_url`, `file_size_bytes`, `is_published`, `created_at`.
-- **`career_applications`:** `id` (UUID PK), `full_name`, `email`, `phone`, `position`, `resume_key` (private S3/R2 object key), `message`, `status` (`NEW | REVIEWED | SHORTLISTED | REJECTED`), `created_at`.
-- **`contact_inquiries`:** `id` (UUID PK), `inquiry_type` (`InquiryType`), `name`, `email`, `phone`, `institution_name` (NULLABLE), `group_size` (INT NULLABLE), `preferred_date` (DATE NULLABLE), `message`, `status` (`OPEN | RESOLVED`), `created_at`.
+- **`career_applications`:** `id` (UUID PK), `full_name`, `email`, `phone`, `position`, `resume_key` (private S3/R2 object key), `message`, `status` (`CareerStatus` default `NEW`), `created_at`, `updated_at` (`@updatedAt`).
+- **`contact_inquiries`:** `id` (UUID PK), `inquiry_type` (`InquiryType`), `name`, `email`, `phone`, `institution_name` (NULLABLE), `group_size` (INT NULLABLE), `preferred_date` (DATE NULLABLE), `message`, `status` (`InquiryStatus` default `OPEN`), `created_at`, `updated_at` (`@updatedAt`).
 - **`audit_logs`:** `id` (UUID PK), `actor_id` (FK → `users.id`), `action` (`VARCHAR(64)`), `entity_type` (`VARCHAR(64)`), `entity_id` (`VARCHAR(64)`), `metadata` (`JSONB`), `created_at`.
 
 ### 3.1 Additional Recommended Indexes
