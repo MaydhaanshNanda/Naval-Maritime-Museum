@@ -1,0 +1,62 @@
+{
+  "name": "navy",
+  "version": "1.0.0",
+  "description": "Modern, full-stack web platform for the **Indian Naval Maritime Museum (Fort Kochi, Kerala)**, built to replace the legacy PHP site with a unified, database-driven visitor experience and a role-based staff/admin back office.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "prisma:seed": "tsx prisma/seed.ts",
+    "admin:reset-password": "tsx scripts/reset-admin-password.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaydhaanshNanda/Naval-Maritime-Museum.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/MaydhaanshNanda/Naval-Maritime-Museum/issues"
+  },
+  "homepage": "https://github.com/MaydhaanshNanda/Naval-Maritime-Museum#readme",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
+    "@prisma/client": "^6.19.3",
+    "clsx": "^2.1.1",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.91.0",
+    "marked": "^18.4.1",
+    "motion": "^15.0.2",
+    "next": "^16.5.1",
+    "pdfkit": "^0.21.0",
+    "prisma": "^6.19.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanitize-html": "^2.18.2",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pdfkit": "^0.17.7",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

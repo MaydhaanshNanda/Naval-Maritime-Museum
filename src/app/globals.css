@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  /* Mandatory Naval Heritage 6-Color Palette */
+  --bg-primary: #0b132b;
+  --bg-surface: #1c2541;
+  --bg-muted: #3a506b;
+  --border-subtle: #3a506b;
+  --accent-cyan: #5bc0de;
+  --accent-cream: #f4d6b0;
+  --accent-gold: #d97706;
+
+  /* High-Contrast Typography Tokens */
+  --text-primary: #f8fafc;
+  --text-muted: #cbd5e1;
+
+  /* Semantic Tokens */
+  --status-success: #10b981;
+  --status-danger: #ef4444;
+  --status-warning: #f59e0b;
+}
+
+@theme inline {
+  --color-navy-abyss: var(--bg-primary);
+  --color-navy-slate: var(--bg-surface);
+  --color-maritime-steel: var(--border-subtle);
+  --color-horizon-cyan: var(--accent-cyan);
+  --color-brass-cream: var(--accent-cream);
+  --color-brass-gold: var(--accent-gold);
+  --color-ink-primary: var(--text-primary);
+  --color-ink-muted: var(--text-muted);
+
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}

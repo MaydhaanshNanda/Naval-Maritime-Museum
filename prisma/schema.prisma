@@ -1,0 +1,281 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum StaffRole {
+  ADMIN
+  GATE_STAFF
+}
+
+enum TierCode {
+  ADULT
+  CHILD
+  FOREIGN
+}
+
+enum BookingSource {
+  ONLINE
+  WALK_IN
+}
+
+enum PaymentMethod {
+  ICICI_EASYPAY
+  CASH
+  GATE_UPI
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+  VOIDED
+}
+
+enum ArtifactCategory {
+  SHIPS_SUBMARINES
+  WEAPONS
+  UNIFORMS
+  MODELS
+}
+
+enum EventType {
+  EVENT
+  ANNOUNCEMENT
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum InquiryType {
+  GENERAL
+  SCHOOL_GROUP
+}
+
+enum CareerStatus {
+  NEW
+  REVIEWED
+  SHORTLISTED
+  REJECTED
+}
+
+enum InquiryStatus {
+  OPEN
+  RESOLVED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash")
+  role         StaffRole
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  checkedInBookings    Booking[]  @relation("CheckedInBy")
+  refundedVoidBookings Booking[]  @relation("RefundedOrVoidedBy")
+  auditLogs            AuditLog[]
+
+  @@map("users")
+}
+
+model SiteSetting {
+  key       String   @id @db.VarChar(64)
+  value     Json     @db.JsonB
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("site_settings")
+}
+
+model TicketTier {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        TierCode @unique
+  label       String   @db.VarChar(100)
+  priceInr    Int      @map("price_inr")
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @default(0) @map("sort_order")
+
+  bookingItems BookingItem[]
+
+  @@map("ticket_tiers")
+}
+
+model Booking {
+  id                  String        @id @default(uuid()) @db.Uuid
+  bookingCode         String        @unique @map("booking_code") @db.VarChar(32)
+  accessToken         String        @unique @map("access_token") @db.VarChar(64)
+  qrToken             String        @unique @map("qr_token") @db.VarChar(128)
+  source              BookingSource
+  paymentMethod       PaymentMethod @map("payment_method")
+  visitorName         String        @map("visitor_name") @db.VarChar(120)
+  visitorEmail        String?       @map("visitor_email") @db.VarChar(255)
+  visitorPhone        String?       @map("visitor_phone") @db.VarChar(20)
+  visitDate           DateTime      @map("visit_date") @db.Date
+  timeSlot            String        @map("time_slot") @db.VarChar(32)
+  totalAmountInr      Int           @map("total_amount_inr")
+  paymentStatus       PaymentStatus @map("payment_status")
+  iciciTxnRef         String?       @unique @map("icici_txn_ref") @db.VarChar(100)
+  refundOrVoidReason  String?       @map("refund_or_void_reason")
+  refundedOrVoidedAt  DateTime?     @map("refunded_or_voided_at") @db.Timestamptz()
+  refundedOrVoidedBy  String?       @map("refunded_or_voided_by") @db.Uuid
+  expiresAt           DateTime?     @map("expires_at") @db.Timestamptz()
+  paidAt              DateTime?     @map("paid_at") @db.Timestamptz()
+  checkedInAt         DateTime?     @map("checked_in_at") @db.Timestamptz()
+  checkedInBy         String?       @map("checked_in_by") @db.Uuid
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  checkedInStaff        User?         @relation("CheckedInBy", fields: [checkedInBy], references: [id])
+  refundedOrVoidedStaff User?         @relation("RefundedOrVoidedBy", fields: [refundedOrVoidedBy], references: [id])
+  items                 BookingItem[]
+
+  @@index([visitDate, timeSlot, paymentStatus])
+  @@index([paymentStatus, expiresAt])
+  @@index([paidAt])
+  @@map("bookings")
+}
+
+model BookingItem {
+  id           String @id @default(uuid()) @db.Uuid
+  bookingId    String @map("booking_id") @db.Uuid
+  tierId       String @map("tier_id") @db.Uuid
+  quantity     Int
+  unitPriceInr Int    @map("unit_price_inr")
+  lineTotalInr Int    @map("line_total_inr")
+
+  booking Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  tier    TicketTier @relation(fields: [tierId], references: [id])
+
+  @@map("booking_items")
+}
+
+model Artifact {
+  id              String           @id @default(uuid()) @db.Uuid
+  legacyId        Int?             @unique @map("legacy_id")
+  slug            String           @unique @db.VarChar(160)
+  title           String           @db.VarChar(200)
+  category        ArtifactCategory
+  summary         String
+  historyMarkdown String           @map("history_markdown")
+  imageUrl        String           @map("image_url")
+  audioUrl        String?          @map("audio_url")
+  viewCount       Int              @default(0) @map("view_count")
+  audioPlayCount  Int              @default(0) @map("audio_play_count")
+  sortOrder       Int              @default(0) @map("sort_order")
+  isPublished     Boolean          @default(true) @map("is_published")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@index([category, isPublished, sortOrder])
+  @@map("artifacts")
+}
+
+model Video {
+  id             String   @id @default(uuid()) @db.Uuid
+  title          String   @db.VarChar(200)
+  youtubeVideoId String   @map("youtube_video_id") @db.Char(11)
+  caption        String?
+  isFeaturedHome Boolean  @default(false) @map("is_featured_home")
+  sortOrder      Int      @default(0) @map("sort_order")
+  isPublished    Boolean  @default(true) @map("is_published")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("videos")
+}
+
+model Event {
+  id          String        @id @default(uuid()) @db.Uuid
+  title       String        @db.VarChar(200)
+  type        EventType
+  eventDate   DateTime?     @map("event_date") @db.Date
+  status      PublishStatus @default(DRAFT)
+  expiresAt   DateTime?     @map("expires_at") @db.Timestamptz()
+  description String
+  posterUrl   String?       @map("poster_url")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@index([status, expiresAt, eventDate])
+  @@map("events")
+}
+
+model GalleryItem {
+  id          String  @id @default(uuid()) @db.Uuid
+  title       String  @db.VarChar(200)
+  altText     String  @map("alt_text")
+  imageUrl    String  @map("image_url")
+  category    String? @db.VarChar(64)
+  sortOrder   Int     @default(0) @map("sort_order")
+  isPublished Boolean @default(true) @map("is_published")
+
+  @@map("gallery_items")
+}
+
+model Download {
+  id            String   @id @default(uuid()) @db.Uuid
+  title         String   @db.VarChar(200)
+  description   String?
+  fileUrl       String   @map("file_url")
+  fileSizeBytes Int      @map("file_size_bytes")
+  isPublished   Boolean  @default(true) @map("is_published")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("downloads")
+}
+
+model CareerApplication {
+  id        String       @id @default(uuid()) @db.Uuid
+  fullName  String       @map("full_name") @db.VarChar(120)
+  email     String       @db.VarChar(255)
+  phone     String       @db.VarChar(20)
+  position  String       @db.VarChar(100)
+  resumeKey String       @map("resume_key")
+  message   String?
+  status    CareerStatus @default(NEW)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("career_applications")
+}
+
+model ContactInquiry {
+  id              String        @id @default(uuid()) @db.Uuid
+  inquiryType     InquiryType   @map("inquiry_type")
+  name            String        @db.VarChar(120)
+  email           String        @db.VarChar(255)
+  phone           String        @db.VarChar(20)
+  institutionName String?       @map("institution_name") @db.VarChar(200)
+  groupSize       Int?          @map("group_size")
+  preferredDate   DateTime?     @map("preferred_date") @db.Date
+  message         String
+  status          InquiryStatus @default(OPEN)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("contact_inquiries")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(64)
+  entityType String   @map("entity_type") @db.VarChar(64)
+  entityId   String   @map("entity_id") @db.VarChar(64)
+  metadata   Json     @db.JsonB
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@map("audit_logs")
+}
