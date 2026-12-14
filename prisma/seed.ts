@@ -148,7 +148,6 @@ async function main() {
       historyMarkdown:
         "Commissioned in 1961, **INS Vikrant (R11)** served as the flagship of the Indian Navy for over three decades and played a pivotal role in the 1971 naval blockade of East Pakistan.\n\nThis precision scale model preserves her angled flight deck, steam catapult, and embarked Sea Hawk and Alize aircraft squadrons.",
       imageUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1200&q=80",
-      audioUrl: null,
       sortOrder: 1,
     },
     {
@@ -160,7 +159,6 @@ async function main() {
       historyMarkdown:
         "Built during the Second World War to guard the strategic approaches to Kochi harbour, these coastal bunkers now house the core galleries of the Indian Naval Maritime Museum.",
       imageUrl: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1200&q=80",
-      audioUrl: null,
       sortOrder: 2,
     },
     {
@@ -172,7 +170,6 @@ async function main() {
       historyMarkdown:
         "Fitted aboard Indian Navy missile boats and patrol craft during the 1970s and 1980s, the **AK-230** provided rapid-fire anti-aircraft and surface defence.",
       imageUrl: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=80",
-      audioUrl: null,
       sortOrder: 3,
     },
     {
@@ -184,7 +181,6 @@ async function main() {
       historyMarkdown:
         "Tracing the transition from colonial-era patterns to the modern Indian Navy uniform, featuring historic epaulettes, cap tallies, and gallantry medal ribbons.",
       imageUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
-      audioUrl: null,
       sortOrder: 4,
     },
   ];

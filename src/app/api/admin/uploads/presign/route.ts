@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
 import { ALLOWED_PUBLIC_CONTENT_TYPES, createPublicMediaPresignedPut } from "@/lib/storage";
 
-const ALLOWED_FOLDERS = new Set(["artifacts", "audio", "gallery", "events", "downloads"]);
+const ALLOWED_FOLDERS = new Set(["artifacts", "gallery", "events", "downloads"]);
 
 export async function POST(request: Request) {
   const { errorStatus, errorMessage } = await requireRole(["ADMIN"]);
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   }
 
   const result = await createPublicMediaPresignedPut({
-    folder: body.folder as "artifacts" | "audio" | "gallery" | "events" | "downloads",
+    folder: body.folder as "artifacts" | "gallery" | "events" | "downloads",
     contentType: body.contentType,
     extension: body.extension || "bin",
   });

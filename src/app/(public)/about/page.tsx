@@ -31,9 +31,9 @@ export default function AboutPage() {
           </p>
         </Card>
         <Card>
-          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">Audio-Guided Heritage</h2>
+          <h2 className="font-display text-lg font-medium text-[var(--text-primary)]">Curated Naval Archives</h2>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            Every key exhibit features recorded audio narration with adjustable playback speeds.
+            Every key exhibit features detailed historical write-ups and archival photography.
           </p>
         </Card>
       </div>

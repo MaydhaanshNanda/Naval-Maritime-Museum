@@ -21,13 +21,13 @@ export async function POST(
 
   const { slug } = await context.params;
   const body = (await request.json().catch(() => ({}))) as { event?: string };
-  if (body.event !== "view" && body.event !== "audio_play") {
+  if (body.event !== "view") {
     return NextResponse.json({ error: { code: "INVALID_EVENT", message: "Invalid event." } }, { status: 400 });
   }
 
   await prisma.artifact.updateMany({
     where: { slug, isPublished: true },
-    data: body.event === "view" ? { viewCount: { increment: 1 } } : { audioPlayCount: { increment: 1 } },
+    data: { viewCount: { increment: 1 } },
   });
 
   return NextResponse.json({ ok: true });

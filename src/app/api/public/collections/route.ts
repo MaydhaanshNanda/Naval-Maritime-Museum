@@ -33,7 +33,6 @@ export async function GET(request: NextRequest) {
         category: true,
         summary: true,
         imageUrl: true,
-        audioUrl: true,
       },
     }),
     prisma.artifact.count({ where }),

@@ -7,7 +7,6 @@ export const ALLOWED_PUBLIC_CONTENT_TYPES = new Set([
   "image/avif",
   "image/jpeg",
   "image/png",
-  "audio/mpeg",
   "application/pdf",
 ]);
 
@@ -45,7 +44,7 @@ export function validateResumeMagicBytes(buffer: Buffer): { valid: boolean; ext:
 }
 
 export async function createPublicMediaPresignedPut(params: {
-  folder: "artifacts" | "audio" | "gallery" | "events" | "downloads";
+  folder: "artifacts" | "gallery" | "events" | "downloads";
   contentType: string;
   extension: string;
 }): Promise<{ uploadUrl: string; publicUrl: string; key: string }> {

@@ -169,9 +169,7 @@ model Artifact {
   summary         String
   historyMarkdown String           @map("history_markdown")
   imageUrl        String           @map("image_url")
-  audioUrl        String?          @map("audio_url")
   viewCount       Int              @default(0) @map("view_count")
-  audioPlayCount  Int              @default(0) @map("audio_play_count")
   sortOrder       Int              @default(0) @map("sort_order")
   isPublished     Boolean          @default(true) @map("is_published")
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz()

@@ -85,7 +85,6 @@ export const artifactUpsertSchema = z.object({
   summary: z.string().trim().min(5).max(500),
   historyMarkdown: z.string().trim().min(10),
   imageUrl: z.string().url(),
-  audioUrl: z.string().url().nullable().optional(),
   sortOrder: z.number().int().default(0),
   isPublished: z.boolean().default(true),
 });

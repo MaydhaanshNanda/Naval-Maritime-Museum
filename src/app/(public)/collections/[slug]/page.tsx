@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { renderSafeMarkdown } from "@/lib/sanitize";
-import { AudioGuidePlayer } from "@/components/sections/collections/AudioGuidePlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -45,12 +44,6 @@ export default async function CollectionDetailPage({
           sizes="(max-width: 768px) 100vw, 800px"
         />
       </div>
-
-      {artifact.audioUrl && (
-        <div className="mt-6">
-          <AudioGuidePlayer audioUrl={artifact.audioUrl} slug={artifact.slug} />
-        </div>
-      )}
 
       <article
         className="prose prose-invert mt-8 max-w-none space-y-4 text-base leading-relaxed text-[var(--text-muted)]"

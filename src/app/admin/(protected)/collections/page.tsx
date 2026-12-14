@@ -23,7 +23,6 @@ export default async function AdminCollectionsPage() {
               <th className="p-3">Title</th>
               <th className="p-3">Category</th>
               <th className="p-3">Views</th>
-              <th className="p-3">Audio Plays</th>
               <th className="p-3">Published</th>
             </tr>
           </thead>
@@ -33,7 +32,6 @@ export default async function AdminCollectionsPage() {
                 <td className="p-3 font-medium text-[var(--text-primary)]">{a.title}</td>
                 <td className="p-3 text-[var(--text-muted)]">{a.category}</td>
                 <td className="p-3 text-[var(--text-muted)]">{a.viewCount}</td>
-                <td className="p-3 text-[var(--text-muted)]">{a.audioPlayCount}</td>
                 <td className="p-3 text-[var(--accent-cyan)]">{a.isPublished ? "Yes" : "Draft"}</td>
               </tr>
             ))}

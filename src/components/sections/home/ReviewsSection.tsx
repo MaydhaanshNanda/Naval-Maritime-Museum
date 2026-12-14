@@ -4,7 +4,7 @@ import { ExternalLink, Star } from "lucide-react";
 const REVIEWS = [
   {
     author: "Arjun Menon",
-    quote: "Well-preserved naval artifacts and informative audio guides inside the historic Fort Kochi bunkers.",
+    quote: "Well-preserved naval artifacts and informative historical galleries inside the historic Fort Kochi bunkers.",
   },
   {
     author: "Priya Nair",

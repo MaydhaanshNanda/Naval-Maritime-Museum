@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | Indian Naval Maritime Museum",
   },
   description:
-    "Explore India's naval heritage at the Indian Naval Maritime Museum, Fort Kochi. Browse 64 historic artifacts, listen to audio guides, and book entry tickets online.",
+    "Explore India's naval heritage at the Indian Naval Maritime Museum, Fort Kochi. Browse 64 historic artifacts, read naval history, and book entry tickets online.",
   openGraph: {
     type: "website",
     locale: "en_IN",
