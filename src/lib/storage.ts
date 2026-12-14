@@ -12,14 +12,15 @@ export const ALLOWED_PUBLIC_CONTENT_TYPES = new Set([
 ]);
 
 function getS3Client(): S3Client | null {
-  const endpoint = process.env.STORAGE_ENDPOINT;
-  const accessKeyId = process.env.STORAGE_ACCESS_KEY;
-  const secretAccessKey = process.env.STORAGE_SECRET_KEY;
+  const endpoint = process.env.STORAGE_ENDPOINT || process.env.AWS_ENDPOINT_URL_S3;
+  const accessKeyId = process.env.STORAGE_ACCESS_KEY || process.env.AWS_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.STORAGE_SECRET_KEY || process.env.AWS_SECRET_ACCESS_KEY;
   if (!endpoint || !accessKeyId || !secretAccessKey) return null;
 
   return new S3Client({
-    region: "auto",
+    region: process.env.AWS_REGION || "auto",
     endpoint,
+    forcePathStyle: true,
     credentials: { accessKeyId, secretAccessKey },
   });
 }
