@@ -85,7 +85,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ id: application.id, ok: true }, { status: 201 });
   } catch (err) {
-    await deletePrivateResume(resumeKey).catch(() => {});
+    await deletePrivateResume(resumeKey).catch(() => { });
     console.error("Career application DB error:", err);
     return NextResponse.json(
       { error: { code: "SERVER_ERROR", message: "Could not save application." } },
