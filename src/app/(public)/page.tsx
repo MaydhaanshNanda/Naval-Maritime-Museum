@@ -30,7 +30,6 @@ export default async function HomePage() {
       <HeroSection
         title="Indian Naval Maritime Museum"
         subtitle="Discover centuries of India's seafaring heritage, coastal defence bunkers, historic naval armaments, and scale models at Fort Kochi."
-        badges={["Naval Heritage", "Fort Kochi", "64 Historic Exhibits"]}
       />
       <BookBannerSection />
       <CollectionsPreviewSection />
