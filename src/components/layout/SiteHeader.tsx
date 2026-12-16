@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Anchor, Menu, X } from "lucide-react";
 
@@ -22,9 +23,17 @@ const DRAWER_EXTRA_LINKS = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)]/50 bg-[var(--bg-surface)]/95 backdrop-blur-md">
+    <header
+      className={
+        isHome
+          ? "fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[#0B132B]/60 to-transparent"
+          : "sticky top-0 z-40 border-b border-[var(--border-subtle)]/50 bg-[var(--bg-surface)]/95 backdrop-blur-md"
+      }
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 text-[var(--text-primary)]">
           <Anchor className="h-5 w-5 text-[var(--accent-cream)]" strokeWidth={1.5} />

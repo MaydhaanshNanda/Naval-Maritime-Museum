@@ -22,18 +22,18 @@ export function HeroSection({
   videoSources = DEFAULT_HERO_VIDEOS,
 }: HeroSectionProps) {
   return (
-    <section className="relative overflow-hidden border-b border-[var(--border-subtle)]/40 bg-[var(--bg-primary)] py-16 sm:py-24">
+    <section className="relative flex min-h-screen items-center overflow-hidden border-b border-[var(--border-subtle)]/40 bg-[var(--bg-primary)] pt-24 pb-20">
       {videoSources.length > 0 && (
         <>
           <HeroVideoPlaylist sources={videoSources} />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#0B132B]/75"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B132B]/55 via-[#0B132B]/25 to-[#0B132B]/15"
           />
         </>
       )}
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl space-y-6">
           <p className="text-xs font-medium uppercase tracking-widest text-[var(--accent-cream)]">
             {kicker}
