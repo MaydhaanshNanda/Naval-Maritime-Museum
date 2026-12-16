@@ -1,24 +1,34 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Anchor, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import {
+  MotionNavigationMenu,
+  MotionNavigationMenuContent,
+  MotionNavigationMenuIndicator,
+  MotionNavigationMenuItem,
+  MotionNavigationMenuLink,
+  MotionNavigationMenuList,
+  MotionNavigationMenuTrigger,
+} from "@/components/unlumen-ui/motion-navigation-menu";
 
-const PRIMARY_LINKS = [
+const listHighlightClassName = "bg-[var(--accent-cyan)]/15 rounded-lg";
+const contentHighlightClassName = "bg-[var(--accent-cyan)]/10 rounded-lg ring-1 ring-[var(--accent-cyan)]/20";
+
+const MOBILE_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/collections", label: "Collections" },
   { href: "/gallery", label: "Gallery" },
   { href: "/events", label: "Events" },
   { href: "/videos", label: "Videos" },
-  { href: "/contact", label: "Contact" },
-];
-
-const DRAWER_EXTRA_LINKS = [
   { href: "/downloads", label: "Downloads" },
   { href: "/careers", label: "Careers" },
   { href: "/booking/recover", label: "Find Ticket" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function SiteHeader() {
@@ -30,35 +40,93 @@ export function SiteHeader() {
     <header
       className={
         isHome
-          ? "fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[#0B132B]/60 to-transparent"
+          ? "fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[#0B132B]/65 to-transparent"
           : "sticky top-0 z-40 border-b border-[var(--border-subtle)]/50 bg-[var(--bg-surface)]/95 backdrop-blur-md"
       }
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5 text-[var(--text-primary)]">
-          <Anchor className="h-5 w-5 text-[var(--accent-cream)]" strokeWidth={1.5} />
+      <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10">
+        <Link href="/" className="flex items-center gap-3 text-[var(--text-primary)]">
+          <Image
+            src="/images/indian-navy-crest.png"
+            alt="Indian Navy Crest"
+            width={40}
+            height={40}
+            unoptimized
+            className="h-10 w-10 object-contain"
+          />
           <span className="font-display text-sm font-medium tracking-wide sm:text-base">
             Indian Naval Maritime Museum
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
-          {PRIMARY_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--accent-cyan)]"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="hidden items-center gap-3 md:flex">
+          <MotionNavigationMenu
+            viewportClassName="bg-[var(--bg-surface)] border border-[var(--border-subtle)]/70 shadow-xl"
+            springStiffness={350}
+            springDamping={32}
+          >
+            <MotionNavigationMenuList highlightClassName={listHighlightClassName}>
+              <MotionNavigationMenuItem>
+                <MotionNavigationMenuLink href="/" className="px-3 py-2 text-sm font-medium">
+                  Home
+                </MotionNavigationMenuLink>
+              </MotionNavigationMenuItem>
+
+              <MotionNavigationMenuItem>
+                <MotionNavigationMenuLink href="/about" className="px-3 py-2 text-sm font-medium">
+                  About
+                </MotionNavigationMenuLink>
+              </MotionNavigationMenuItem>
+
+              <MotionNavigationMenuItem value="explore">
+                <MotionNavigationMenuTrigger>Explore</MotionNavigationMenuTrigger>
+                <MotionNavigationMenuContent highlightClassName={contentHighlightClassName}>
+                  <div className="grid w-[380px] grid-cols-2 gap-1">
+                    <MotionNavigationMenuLink href="/collections">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">Collections</span>
+                      <span className="text-xs text-[var(--text-muted)]">Browse 64 naval artifacts.</span>
+                    </MotionNavigationMenuLink>
+                    <MotionNavigationMenuLink href="/gallery">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">Gallery</span>
+                      <span className="text-xs text-[var(--text-muted)]">Photos from Fort Kochi.</span>
+                    </MotionNavigationMenuLink>
+                    <MotionNavigationMenuLink href="/events">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">Events</span>
+                      <span className="text-xs text-[var(--text-muted)]">Exhibitions &amp; notices.</span>
+                    </MotionNavigationMenuLink>
+                    <MotionNavigationMenuLink href="/videos">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">Videos</span>
+                      <span className="text-xs text-[var(--text-muted)]">Official naval media.</span>
+                    </MotionNavigationMenuLink>
+                    <MotionNavigationMenuLink href="/downloads">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">Downloads</span>
+                      <span className="text-xs text-[var(--text-muted)]">Brochures &amp; circulars.</span>
+                    </MotionNavigationMenuLink>
+                    <MotionNavigationMenuLink href="/careers">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">Careers</span>
+                      <span className="text-xs text-[var(--text-muted)]">Join the museum team.</span>
+                    </MotionNavigationMenuLink>
+                  </div>
+                </MotionNavigationMenuContent>
+              </MotionNavigationMenuItem>
+
+              <MotionNavigationMenuIndicator />
+
+              <MotionNavigationMenuItem>
+                <MotionNavigationMenuLink href="/contact" className="px-3 py-2 text-sm font-medium">
+                  Contact
+                </MotionNavigationMenuLink>
+              </MotionNavigationMenuItem>
+            </MotionNavigationMenuList>
+          </MotionNavigationMenu>
+
           <Link
             href="/book-ticket"
             className="inline-flex h-9 items-center rounded-lg bg-[var(--accent-gold)] px-4 text-sm font-medium text-[#0B132B] transition-colors hover:bg-[#b45309] hover:text-[var(--text-primary)]"
           >
             Book Tickets
           </Link>
-        </nav>
+        </div>
 
         <button
           type="button"
@@ -74,7 +142,7 @@ export function SiteHeader() {
       {open && (
         <div className="border-t border-[var(--border-subtle)]/50 bg-[var(--bg-surface)] px-4 py-4 md:hidden">
           <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
-            {[...PRIMARY_LINKS, ...DRAWER_EXTRA_LINKS].map((link) => (
+            {MOBILE_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

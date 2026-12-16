@@ -1,13 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Anchor, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--border-subtle)]/50 bg-[var(--bg-surface)] text-[var(--text-muted)]">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-[var(--text-primary)]">
-            <Anchor className="h-5 w-5 text-[var(--accent-cream)]" strokeWidth={1.5} />
+          <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
+            <Image src="/images/indian-navy-crest.png" alt="Indian Navy" width={28} height={28} unoptimized className="h-7 w-7 object-contain" />
             <span className="font-display text-sm font-medium">Indian Naval Maritime Museum</span>
           </div>
           <p className="text-xs leading-relaxed">

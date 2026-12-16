@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/db";
 import { HeroSection } from "@/components/sections/home/HeroSection";
-import { BookBannerSection } from "@/components/sections/home/BookBannerSection";
 import { CollectionsPreviewSection } from "@/components/sections/home/CollectionsPreviewSection";
 import { ReviewsSection } from "@/components/sections/home/ReviewsSection";
 import { TimingsLocationSection } from "@/components/sections/home/TimingsLocationSection";
@@ -31,9 +30,7 @@ export default async function HomePage() {
         title="Indian Naval Maritime Museum"
         subtitle="Discover centuries of India's seafaring heritage, coastal defence bunkers, historic naval armaments, and scale models at Fort Kochi."
       />
-      <BookBannerSection />
       <CollectionsPreviewSection />
-      <ReviewsSection googleReviewsUrl={socials.googleReviewsUrl} />
       <TimingsLocationSection
         weekdays={timings.weekdays}
         weekends={timings.weekends}
@@ -41,6 +38,7 @@ export default async function HomePage() {
         address={contact.address}
         googleMapsEmbedUrl={contact.googleMapsEmbedUrl}
       />
+      <ReviewsSection googleReviewsUrl={socials.googleReviewsUrl} />
     </>
   );
 }
