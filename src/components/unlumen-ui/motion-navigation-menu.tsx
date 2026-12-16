@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useId, useState } from "react";
+import React, { createContext, useContext, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
@@ -40,15 +40,37 @@ export function MotionNavigationMenu({
 }) {
   const [activeValue, setActiveValue] = useState<string | null>(null);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listId = useId();
+
+  const cancelClose = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimerRef.current = setTimeout(() => {
+      setActiveValue(null);
+      setHoveredItem(null);
+    }, 120);
+  };
 
   return (
     <NavContext.Provider
       value={{
         activeValue,
-        setActiveValue,
+        setActiveValue: (v) => {
+          cancelClose();
+          setActiveValue(v);
+        },
         hoveredItem,
-        setHoveredItem,
+        setHoveredItem: (v) => {
+          cancelClose();
+          setHoveredItem(v);
+        },
         springStiffness,
         springDamping,
         viewportClassName,
@@ -56,10 +78,8 @@ export function MotionNavigationMenu({
       }}
     >
       <nav
-        onMouseLeave={() => {
-          setActiveValue(null);
-          setHoveredItem(null);
-        }}
+        onMouseEnter={cancelClose}
+        onMouseLeave={scheduleClose}
         className={cn("relative z-50 flex items-center", className)}
       >
         {children}
@@ -177,15 +197,24 @@ export function MotionNavigationMenuContent({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 4, scale: 0.98 }}
           transition={{ type: "spring", stiffness: springStiffness, damping: springDamping }}
-          className={cn(
-            "absolute right-0 top-full mt-2 rounded-xl border border-[var(--border-subtle)]/70 bg-[var(--bg-surface)] p-2 shadow-xl",
-            viewportClassName,
-            className
-          )}
+          className="absolute right-0 top-full pt-2"
         >
-          <ContentHighlightContext.Provider value={highlightClassName || "bg-[var(--accent-cyan)]/10 rounded-lg"}>
-            {children}
-          </ContentHighlightContext.Provider>
+          <div
+            className={cn(
+              "rounded-xl border border-[var(--border-subtle)]/70 bg-[var(--bg-surface)] p-2 shadow-xl",
+              viewportClassName,
+              className
+            )}
+          >
+            <ContentHighlightContext.Provider
+              value={
+                highlightClassName ||
+                "hover:bg-[var(--accent-cyan)]/15 hover:ring-1 hover:ring-[var(--accent-cyan)]/30 rounded-lg"
+              }
+            >
+              {children}
+            </ContentHighlightContext.Provider>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -209,7 +238,7 @@ export function MotionNavigationMenuLink({
       href={href}
       className={cn(
         "flex flex-col rounded-lg px-3 py-2 text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]",
-        contentHighlight && `hover:${contentHighlight}`,
+        contentHighlight,
         className
       )}
     >

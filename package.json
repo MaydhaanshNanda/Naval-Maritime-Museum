@@ -28,6 +28,8 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/react": "^1.1.11",
     "@neon/config": "^1.14.20",
     "@neon/env": "^2.1.23",
     "@prisma/client": "^6.19.3",

@@ -16,7 +16,8 @@ import {
 } from "@/components/unlumen-ui/motion-navigation-menu";
 
 const listHighlightClassName = "bg-[var(--accent-cyan)]/15 rounded-lg";
-const contentHighlightClassName = "bg-[var(--accent-cyan)]/10 rounded-lg ring-1 ring-[var(--accent-cyan)]/20";
+const contentHighlightClassName =
+  "hover:bg-[var(--accent-cyan)]/15 hover:ring-1 hover:ring-[var(--accent-cyan)]/30 rounded-lg";
 
 const MOBILE_LINKS = [
   { href: "/", label: "Home" },
