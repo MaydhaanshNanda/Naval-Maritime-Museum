@@ -113,10 +113,24 @@ export function SiteHeader() {
 
               <MotionNavigationMenuIndicator />
 
-              <MotionNavigationMenuItem>
-                <MotionNavigationMenuLink href="/contact" className="px-3 py-2 text-sm font-medium">
-                  Contact
-                </MotionNavigationMenuLink>
+              <MotionNavigationMenuItem value="contact">
+                <MotionNavigationMenuTrigger>Contact</MotionNavigationMenuTrigger>
+                <MotionNavigationMenuContent highlightClassName={contentHighlightClassName}>
+                  <div className="grid w-[340px] grid-cols-1 gap-1">
+                    <MotionNavigationMenuLink href="/contact">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">Contact &amp; Directions</span>
+                      <span className="text-xs text-[var(--text-muted)]">Fort Kochi address, phone &amp; inquiry form.</span>
+                    </MotionNavigationMenuLink>
+                    <MotionNavigationMenuLink href="/contact">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">School &amp; Group Visits</span>
+                      <span className="text-xs text-[var(--text-muted)]">Plan educational or large group tours.</span>
+                    </MotionNavigationMenuLink>
+                    <MotionNavigationMenuLink href="/booking/recover">
+                      <span className="text-sm font-medium text-[var(--text-primary)]">Find / Resend Ticket</span>
+                      <span className="text-xs text-[var(--text-muted)]">Recover your QR pass &amp; PDF receipt.</span>
+                    </MotionNavigationMenuLink>
+                  </div>
+                </MotionNavigationMenuContent>
               </MotionNavigationMenuItem>
             </MotionNavigationMenuList>
           </MotionNavigationMenu>

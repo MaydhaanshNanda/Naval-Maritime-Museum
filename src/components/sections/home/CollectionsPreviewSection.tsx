@@ -1,31 +1,45 @@
+"use client";
+
 import Link from "next/link";
 import { Compass, Shield, Shirt, Ship } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import MagicBento from "@/components/MagicBento";
 
 const CATEGORIES = [
   {
-    code: "SHIPS_SUBMARINES",
+    id: "SHIPS_SUBMARINES",
+    label: "Heritage",
     title: "Ships & Submarines",
     description: "Coastal bunkers, fleet history, and naval aviation heritage.",
-    icon: Ship,
+    href: "/collections?category=SHIPS_SUBMARINES",
+    icon: <Ship className="h-5 w-5 text-[var(--accent-cyan)]" strokeWidth={1.5} />,
+    colSpan: 2,
   },
   {
-    code: "WEAPONS",
+    id: "WEAPONS",
+    label: "Armaments",
     title: "Weapons & Artillery",
     description: "Naval guns, torpedoes, and historic coastal defence armaments.",
-    icon: Shield,
+    href: "/collections?category=WEAPONS",
+    icon: <Shield className="h-5 w-5 text-[var(--accent-cyan)]" strokeWidth={1.5} />,
+    colSpan: 2,
   },
   {
-    code: "UNIFORMS",
+    id: "UNIFORMS",
+    label: "Tradition",
     title: "Uniforms & Insignia",
     description: "Ceremonial dress, rank badges, and naval traditions.",
-    icon: Shirt,
+    href: "/collections?category=UNIFORMS",
+    icon: <Shirt className="h-5 w-5 text-[var(--accent-cyan)]" strokeWidth={1.5} />,
+    colSpan: 2,
   },
   {
-    code: "MODELS",
+    id: "MODELS",
+    label: "Fleet",
     title: "Scale Models",
     description: "Precision models including INS Vikrant (R11) and fleet vessels.",
-    icon: Compass,
+    href: "/collections?category=MODELS",
+    icon: <Compass className="h-5 w-5 text-[var(--accent-cyan)]" strokeWidth={1.5} />,
+    colSpan: 2,
   },
 ];
 
@@ -50,23 +64,28 @@ export function CollectionsPreviewSection() {
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
-            return (
-              <Link key={cat.code} href={`/collections?category=${cat.code}`} className="group">
-                <Card className="h-full transition-colors group-hover:border-[var(--accent-cyan)]/60">
-                  <Icon className="h-5 w-5 text-[var(--accent-cyan)]" strokeWidth={1.5} />
-                  <h3 className="mt-4 font-display text-lg font-medium text-[var(--text-primary)]">
-                    {cat.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                    {cat.description}
-                  </p>
-                </Card>
-              </Link>
-            );
-          })}
+        <div className="mt-8">
+          <MagicBento
+            items={CATEGORIES}
+            cols={4}
+            rowHeight={180}
+            gap={16}
+            radius={12}
+            theme="dark"
+            glowColor="#5BC0DE"
+            enableStars={false}
+            enableSpotlight={true}
+            enableBorderGlow={true}
+            enableTilt={false}
+            clickEffect={false}
+            style={{
+              "--mb-surface": "#1C2541",
+              "--mb-edge": "rgba(58, 80, 107, 0.65)",
+              "--mb-highlight": "rgba(91, 192, 222, 0.08)",
+              "--mb-ink": "#F8FAFC",
+              "--mb-muted": "#CBD5E1",
+            }}
+          />
         </div>
       </div>
     </section>
